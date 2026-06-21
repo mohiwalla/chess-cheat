@@ -1,0 +1,13 @@
+{
+	"manifest_version": 3,
+	"name": "Chess Cheat",
+	"version": "1.0.0",
+	"description": "Extracts chess.com game moves and converts them to UCI notation.",
+	"permissions": ["activeTab", "scripting"],
+	"action": {
+		"default_title": "Extract chess.com moves"
+	},
+	"background": {
+		"service_worker": "background.js"
+	}
+}

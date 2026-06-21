@@ -1,32 +1,32 @@
-import { Chess } from "chess.js"
+;(async () => {
+	// const container = document.querySelector(
+	// 	"#scroll-container > wc-simple-move-list > div",
+	// )
+	const container = document.querySelector(
+		"#live-game-tab-scroll-container > wc-mode-swap-move-list > wc-simple-move-list > div",
+	)
 
-const history = Array.from(
-	document.querySelector("#scroll-container > wc-simple-move-list > div")
-		.children,
-).map(div => ({
-	white:
-		(div.children[0].querySelector("span > span")?.dataset?.figurine ||
-			"") + div.children[0].textContent.trim(),
-	black:
-		(div.children[1].querySelector("span > span")?.dataset?.figurine ||
-			"") + div.children[1].textContent.trim(),
-}))
-
-const chess = new Chess()
-const uciMoves = []
-
-for (const turn of history) {
-	for (const san of [turn.white, turn.black]) {
-		if (!san) continue
-
-		const move = chess.move(san)
-
-		if (!move) {
-			throw new Error(`Invalid move: ${san}`)
-		}
-
-		uciMoves.push(move.from + move.to + (move.promotion ?? ""))
+	if (!container) {
+		alert("Move list not found. Open a game or analysis board.")
+		throw new Error("Move list not found")
 	}
-}
 
-console.log(uciMoves.join(" "))
+	const history = Array.from(container.children).map(div => ({
+		white:
+			(div.children[0].querySelector("span > span")?.dataset?.figurine ||
+				"") + div.children[0].textContent.trim(),
+		black:
+			(div.children[1].querySelector("span > span")?.dataset?.figurine ||
+				"") + div.children[1].textContent.trim(),
+	}))
+	const response = await fetch("http://localhost:3000/next-move", {
+		method: "POST",
+		body: JSON.stringify({ history }),
+		headers: {
+			"Content-Type": "application/json",
+		},
+	})
+
+	const data = await response.json()
+	console.log(data)
+})()
