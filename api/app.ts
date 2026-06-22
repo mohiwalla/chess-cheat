@@ -18,19 +18,21 @@ app.post("/next-move", async (req, res) => {
 	const chess = new Chess()
 	const uciMoves: string[] = []
 
-	for (const turn of history) {
-		for (const san of [turn.white, turn.black]) {
-			if (!san) continue
+	try {
+		for (const turn of history) {
+			for (const san of [turn.white, turn.black]) {
+				if (!san) continue
 
-			const move = chess.move(san)
+				const move = chess.move(san)
 
-			if (!move) {
-				throw new Error(`Invalid move: ${san}`)
+				if (!move) {
+					break
+				}
+
+				uciMoves.push(move.from + move.to + (move.promotion ?? ""))
 			}
-
-			uciMoves.push(move.from + move.to + (move.promotion ?? ""))
 		}
-	}
+	} catch (e) {}
 
 	const fen = chess.fen()
 	const stockfishResult = await getBestMove(fen)

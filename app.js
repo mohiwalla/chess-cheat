@@ -1,10 +1,24 @@
-;(async () => {
-	// const container = document.querySelector(
-	// 	"#scroll-container > wc-simple-move-list > div",
-	// )
-	const container = document.querySelector(
-		"#live-game-tab-scroll-container > wc-mode-swap-move-list > wc-simple-move-list > div",
-	)
+async function getNextMove(history) {
+	const response = await fetch("http://localhost:3000/next-move", {
+		method: "POST",
+		body: JSON.stringify({ history }),
+		headers: {
+			"Content-Type": "application/json",
+		},
+	})
+
+	const data = await response.json()
+	return data.bestMove
+}
+
+function getMoveHistory() {
+	const container =
+		document.querySelector(
+			"#scroll-container > wc-simple-move-list > div",
+		) ||
+		document.querySelector(
+			"#live-game-tab-scroll-container > wc-mode-swap-move-list > wc-simple-move-list > div",
+		)
 
 	if (!container) {
 		alert("Move list not found. Open a game or analysis board.")
@@ -19,14 +33,20 @@
 			(div.children[1].querySelector("span > span")?.dataset?.figurine ||
 				"") + div.children[1].textContent.trim(),
 	}))
-	const response = await fetch("http://localhost:3000/next-move", {
-		method: "POST",
-		body: JSON.stringify({ history }),
-		headers: {
-			"Content-Type": "application/json",
-		},
-	})
 
-	const data = await response.json()
-	console.log(data)
+	return history
+}
+
+;(async () => {
+	console.info("Started cheating")
+
+	while (true) {
+		const currentMoveHistory = getMoveHistory()
+
+		const nextMove = await getNextMove(currentMoveHistory)
+		const newPathname = `${window.location.pathname}#${nextMove}`
+
+		window.history.replaceState({}, "", newPathname)
+		await new Promise(resolve => setTimeout(resolve, 2e3))
+	}
 })()
